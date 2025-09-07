@@ -36,6 +36,12 @@ export default function Sidebar() {
                 <span>Anasayfa</span>
               </Link>
             </li>
+            <li>
+              <Link to="/settings" className="waves-effect">
+                <i className="mdi mdi-airplay"></i>
+                <span>Site Ayarları</span>
+              </Link>
+            </li>
 
             {/* Blog */}
             <li className={`has_sub ${openMenu === "blog" ? "active" : ""}`}>
@@ -64,13 +70,10 @@ export default function Sidebar() {
                 style={{ display: openMenu === "blog" ? "block" : "none" }}
               >
                 <li>
+                  <Link to="/blog-list">Blogları Listele</Link>
+                </li>
+                <li>
                   <Link to="/blog-add">Blog Ekle</Link>
-                </li>
-                <li>
-                  <Link to="/blog-edit">Blog Düzenle</Link>
-                </li>
-                <li>
-                  <Link to="/blog-delete">Blog Sil</Link>
                 </li>
               </ul>
             </li>
