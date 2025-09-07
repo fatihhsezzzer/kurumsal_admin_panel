@@ -11,10 +11,14 @@ import Dashboard from "./Components/Pages/Dashboard";
 import ProtectedRoute from "./Components/Route/ProtectedRoute";
 import Sidebar from "./Components/SingleComponents/Sidebar";
 import Topbar from "./Components/SingleComponents/Topbar";
-import AddBlog from "./Components/SingleComponents/AddBlog";
+import AddBlog from "./Components/Pages/AddBlogPage";
+import BlogList from "./Components/Pages/BlogListPage";
 
+import SettingsPage from "./Components/Pages/SettingsPage";
 // Layout → Login dışındaki sayfalar için
 function Layout({ children }) {
+  console.log("Base URL:", process.env.REACT_APP_BASE_URL);
+
   return (
     <div id="wrapper">
       {/* Sidebar */}
@@ -56,6 +60,17 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        {/* Settings */}
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <SettingsPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/blog-add"
@@ -63,6 +78,27 @@ export default function App() {
             <ProtectedRoute>
               <Layout>
                 <AddBlog />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/blog-add/:id"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <AddBlog />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/blog-list"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <BlogList />
               </Layout>
             </ProtectedRoute>
           }

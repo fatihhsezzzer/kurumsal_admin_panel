@@ -234,26 +234,6 @@ export default function Topbar() {
             </li>
           </ul>
 
-          {/* Left menu (hamburger + search) */}
-          <ul className="list-inline menu-left mb-0">
-            <li className="float-left">
-              <button className="button-menu-mobile open-left waves-light waves-effect">
-                <i className="mdi mdi-menu"></i>
-              </button>
-            </li>
-            <li className="hide-phone app-search">
-              <form role="search">
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  className="form-control"
-                />
-                <a href="">
-                  <i className="fa fa-search"></i>
-                </a>
-              </form>
-            </li>
-          </ul>
           <div className="clearfix"></div>
         </nav>
       </div>
