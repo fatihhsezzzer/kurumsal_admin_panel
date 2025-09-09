@@ -22,6 +22,9 @@ const AlertService = {
   },
 
   // Bildirimler
+  warn(message) {
+    window.alertify.log(message, "warning");
+  },
   success(message) {
     window.alertify.success(message);
   },
