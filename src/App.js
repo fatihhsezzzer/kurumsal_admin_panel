@@ -13,6 +13,14 @@ import Sidebar from "./Components/SingleComponents/Sidebar";
 import Topbar from "./Components/SingleComponents/Topbar";
 import AddBlog from "./Components/Pages/AddBlogPage";
 import BlogList from "./Components/Pages/BlogListPage";
+import AddFaq from "./Components/Pages/AddFaqPage";
+import FaqList from "./Components/Pages/FaqListPage";
+import LogoPage from "./Components/Pages/LogoPage";
+import GaleriTagListPage from "./Components/Pages/Galery/GaleriTagListPage";
+import AddGaleryPage from "./Components/Pages/Galery/AddGaleryPage";
+import GaleriListPage from "./Components/Pages/Galery/GaleriListPage";
+import ReferenceManager from "./Components/Pages/Referance/ReferenceManager";
+import ReferenceList from "./Components/Pages/Referance/ReferenceList";
 
 import SettingsPage from "./Components/Pages/SettingsPage";
 // Layout → Login dışındaki sayfalar için
@@ -71,7 +79,71 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        {/* Settings */}
+        <Route
+          path="/galeri-tag-list"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <GaleriTagListPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        {/* Settings */}
+        <Route
+          path="/upload-galeri"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <AddGaleryPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        {/* Galeri List */}
+        <Route
+          path="/galeri-list"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <GaleriListPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
 
+        {/* Galeri List */}
+        <Route
+          path="/reference-list"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <ReferenceList />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/add-reference"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <ReferenceManager />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/logo"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <LogoPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/blog-add"
           element={
@@ -92,13 +164,33 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/blog-list"
           element={
             <ProtectedRoute>
               <Layout>
                 <BlogList />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/faq-add"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <AddFaq />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/faq-list"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <FaqList />
               </Layout>
             </ProtectedRoute>
           }
