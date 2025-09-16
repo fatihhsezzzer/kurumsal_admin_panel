@@ -21,7 +21,7 @@ export default function Login() {
         localStorage.setItem("customerId", data.customerId);
 
         // başarılı girişten sonra yönlendirme
-        window.location.href = "/dashboard";
+        window.location.href = "/";
       }
     } catch (err) {
       setError("Kullanıcı adı veya şifre hatalı!");

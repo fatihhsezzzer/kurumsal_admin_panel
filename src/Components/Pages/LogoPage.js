@@ -19,7 +19,7 @@ const LogoPage = () => {
           setLogoId(logo.logoId);
           setFormData({
             image: null,
-            imagePreview: `${process.env.REACT_APP_BASE_URL}/${logo.imagePath}`,
+            imagePreview: `${process.env.REACT_APP_PUBLIC_URL}/${logo.imagePath}`, // <== düzeltildi
           });
         }
       } catch (err) {
