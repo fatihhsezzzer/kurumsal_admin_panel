@@ -17,11 +17,44 @@ body,
   min-height: 100vh;
 }
 .content-page {
-  overflow: visible !important;
-  min-height: auto !important;
+  overflow-y: auto !important;
+  min-height: 100vh !important;
+  position: relative;
 }
 .content-page > .content {
-  padding-bottom: 24px;
+  padding-bottom: 60px;
+  height: 100%;
+}
+
+/* Blog sayfası için özel stiller */
+.editor-wrapper {
+  min-height: 300px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.editor-content {
+  min-height: 200px;
+  padding: 10px;
+}
+
+.rdw-editor-toolbar {
+  border: none !important;
+  border-bottom: 1px solid #ddd !important;
+  margin-bottom: 0 !important;
+  padding: 10px !important;
+  background: #f8f9fa;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Blog formu için scroll davranışı */
+.blog-form-container {
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding-right: 15px;
 }
 @media (max-width: 768px) {
   .content-page {

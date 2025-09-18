@@ -2,14 +2,16 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "../../api/axios";
 import AlertService from "../common/AlertService";
-import RichTextEditor from "../SingleComponents/RichTextEditor";
+import QuillEditor from "../SingleComponents/QuillEditor";
 
 const AddBlog = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const baseUrl = window.location.origin;
 
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [previewMode, setPreviewMode] = useState(false);
 
   const [formData, setFormData] = useState({
     categoryId: "",
@@ -21,6 +23,10 @@ const AddBlog = () => {
     descriptionAr: "",
     image: null,
     imagePreview: "",
+    // SEO alanları - sadece temel olanlar
+    seoTitle: "",
+    seoDescription: "",
+    slug: "",
   });
 
   useEffect(() => {
@@ -85,150 +91,55 @@ const AddBlog = () => {
     }
   }, [loading]);
 
+  // Form verilerindeki değişiklikleri izle
+  useEffect(() => {
+    // SEO ile ilgili işlemler buraya gelebilir
+  }, [formData]);
+
+  // Başlık değiştiğinde otomatik slug oluştur
+  const generateSlug = (title) => {
+    return title
+      .toLowerCase()
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ı/g, "i")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c")
+      .replace(/[^a-z0-9\s-]/g, "")
+      .replace(/\s+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  };
+
   const handleChange = (e) => {
     const { name, value, type, files } = e.target;
-    setFormData({
+
+    // Form verilerini güncelle
+    const newFormData = {
       ...formData,
       [name]: type === "file" ? files[0] : value,
-    });
+    };
+
+    // Başlık değiştiğinde ve slug boşsa, otomatik slug oluştur
+    if ((name === "titleTr" || name === "titleEn") && !formData.slug) {
+      newFormData.slug = generateSlug(value);
+    }
+
+    // SEO başlığı boşsa ve başlık değiştiyse, SEO başlığını güncelle
+    if ((name === "titleTr" || name === "titleEn") && !formData.seoTitle) {
+      newFormData.seoTitle = value;
+    }
+
+    setFormData(newFormData);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const convertRawToHtml = (rawString) => {
-      if (!rawString) return "";
-      let raw;
-      try {
-        raw = JSON.parse(rawString);
-      } catch (err) {
-        return rawString; // zaten HTML olabilir veya düz metin
-      }
-
-      const blocks = raw.blocks || [];
-      const entityMap = raw.entityMap || {};
-
-      const html = [];
-      let listStack = [];
-
-      const openList = (type) => {
-        if (listStack[listStack.length - 1] !== type) {
-          closeList();
-          listStack.push(type);
-          html.push(type === "ordered-list-item" ? "<ol>" : "<ul>");
-        }
-      };
-      const closeList = () => {
-        while (listStack.length) {
-          const t = listStack.pop();
-          html.push(t === "ordered-list-item" ? "</ol>" : "</ul>");
-        }
-      };
-
-      const applyInlineStyles = (text, inlineStyleRanges = []) => {
-        if (!text) return "";
-        // basit stil uygulama: bold/italic/underline/strikethrough
-        const markers = [];
-        inlineStyleRanges.forEach(({ style, offset, length }) => {
-          markers.push({ pos: offset, type: "start", style });
-          markers.push({ pos: offset + length, type: "end", style });
-        });
-        markers.sort((a, b) => a.pos - b.pos || (a.type === "end" ? -1 : 1));
-        const stack = [];
-        let out = "";
-        let idx = 0;
-        const openTag = (s) =>
-          s === "BOLD"
-            ? "<strong>"
-            : s === "ITALIC"
-            ? "<em>"
-            : s === "UNDERLINE"
-            ? "<u>"
-            : s === "STRIKETHROUGH"
-            ? "<s>"
-            : "";
-        const closeTag = (s) =>
-          s === "BOLD"
-            ? "</strong>"
-            : s === "ITALIC"
-            ? "</em>"
-            : s === "UNDERLINE"
-            ? "</u>"
-            : s === "STRIKETHROUGH"
-            ? "</s>"
-            : "";
-        markers.forEach((m) => {
-          if (m.pos > idx) {
-            out += text.substring(idx, m.pos);
-            idx = m.pos;
-          }
-          if (m.type === "start") {
-            stack.push(m.style);
-            out += openTag(m.style);
-          } else {
-            // end: pop last matching
-            const i = stack.lastIndexOf(m.style);
-            if (i !== -1) {
-              // close all above, then reopen
-              const toReopen = stack.splice(i + 1);
-              out += closeTag(m.style);
-              stack.splice(i, 1);
-              toReopen.forEach((s) => {
-                stack.push(s);
-                out += openTag(s);
-              });
-            }
-          }
-        });
-        if (idx < text.length) out += text.substring(idx);
-        // close remaining styles
-        while (stack.length) out += closeTag(stack.pop());
-        return out.replace(/\n/g, "<br/>");
-      };
-
-      const renderBlock = (block) => {
-        // atomic image
-        if (
-          block.type === "atomic" &&
-          block.entityRanges &&
-          block.entityRanges.length
-        ) {
-          const key = block.entityRanges[0].key;
-          const ent = entityMap[key];
-          if (ent && ent.type === "IMAGE" && ent.data && ent.data.src) {
-            return `<figure><img src="${ent.data.src}" alt=""/></figure>`;
-          }
-        }
-        const content = applyInlineStyles(
-          block.text || "",
-          block.inlineStyleRanges
-        );
-        switch (block.type) {
-          case "header-one":
-            return `<h1>${content}</h1>`;
-          case "header-two":
-            return `<h2>${content}</h2>`;
-          case "header-three":
-            return `<h3>${content}</h3>`;
-          case "blockquote":
-            return `<blockquote>${content}</blockquote>`;
-          case "code-block":
-            return `<pre><code>${content}</code></pre>`;
-          case "unordered-list-item":
-          case "ordered-list-item":
-            openList(block.type);
-            return `<li>${content}</li>`;
-          default:
-            closeList();
-            return `<p>${content}</p>`;
-        }
-      };
-
-      blocks.forEach((b) => {
-        html.push(renderBlock(b));
-      });
-      closeList();
-      return html.join("");
+    // Quill editörü direkt HTML çıktısı veriyor, dönüştürmeye gerek yok
+    const getContent = (content) => {
+      return content || "";
     };
 
     const data = new FormData();
@@ -236,9 +147,9 @@ const AddBlog = () => {
     data.append("TitleTr", formData.titleTr);
     data.append("TitleEn", formData.titleEn);
     data.append("TitleAr", formData.titleAr);
-    data.append("DescriptionTr", convertRawToHtml(formData.descriptionTr));
-    data.append("DescriptionEn", convertRawToHtml(formData.descriptionEn));
-    data.append("DescriptionAr", convertRawToHtml(formData.descriptionAr));
+    data.append("DescriptionTr", getContent(formData.descriptionTr));
+    data.append("DescriptionEn", getContent(formData.descriptionEn));
+    data.append("DescriptionAr", getContent(formData.descriptionAr));
 
     if (formData.image) {
       data.append("file", formData.image);
@@ -274,9 +185,25 @@ const AddBlog = () => {
             <h3 className="mb-4 text-primary font-weight-bold">
               {id ? "✏️ Blog Düzenle" : "➕ Yeni Blog Ekle"}
             </h3>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="blog-form-container">
               <div className="row">
                 <div className="col-lg-8">
+                  <div className="form-group mb-4">
+                    <label>Kategori</label>
+                    <select
+                      name="categoryId"
+                      value={formData.categoryId}
+                      onChange={handleChange}
+                      className="form-control"
+                    >
+                      <option value="">Kategori Seçiniz</option>
+                      <option value="1">Genel</option>
+                      <option value="2">Teknoloji</option>
+                      <option value="3">Yazılım</option>
+                      <option value="4">Tasarım</option>
+                    </select>
+                  </div>
+
                   {settings.turkish && (
                     <>
                       <div className="form-group mb-3">
@@ -292,10 +219,13 @@ const AddBlog = () => {
                       </div>
                       <div className="form-group mb-4">
                         <label>Açıklama (TR)</label>
-                        <RichTextEditor
+                        <QuillEditor
                           value={formData.descriptionTr}
-                          onChange={(val) =>
-                            setFormData((p) => ({ ...p, descriptionTr: val }))
+                          onChange={(content) =>
+                            setFormData((p) => ({
+                              ...p,
+                              descriptionTr: content,
+                            }))
                           }
                           placeholder="Türkçe açıklama giriniz"
                         />
@@ -318,10 +248,13 @@ const AddBlog = () => {
                       </div>
                       <div className="form-group mb-4">
                         <label>Description (EN)</label>
-                        <RichTextEditor
+                        <QuillEditor
                           value={formData.descriptionEn}
-                          onChange={(val) =>
-                            setFormData((p) => ({ ...p, descriptionEn: val }))
+                          onChange={(content) =>
+                            setFormData((p) => ({
+                              ...p,
+                              descriptionEn: content,
+                            }))
                           }
                           placeholder="English description"
                         />
@@ -344,10 +277,13 @@ const AddBlog = () => {
                       </div>
                       <div className="form-group mb-4">
                         <label>الوصف (AR)</label>
-                        <RichTextEditor
+                        <QuillEditor
                           value={formData.descriptionAr}
-                          onChange={(val) =>
-                            setFormData((p) => ({ ...p, descriptionAr: val }))
+                          onChange={(content) =>
+                            setFormData((p) => ({
+                              ...p,
+                              descriptionAr: content,
+                            }))
                           }
                           placeholder="الوصف"
                           dir="rtl"
@@ -357,11 +293,12 @@ const AddBlog = () => {
                   )}
                 </div>
 
-                {/* Sağ tarafta resim upload */}
+                {/* Sağ tarafta resim upload ve SEO */}
                 <div className="col-lg-4">
-                  <div className="card sticky-aside">
+                  {/* Kapak Resmi */}
+                  <div className="card mb-4">
                     <div className="card-body">
-                      <div className="card-section-title">Kapak Resmi</div>
+                      <h5 className="card-section-title">Kapak Resmi</h5>
                       <div className="form-group mb-0">
                         <label>Kapak Resmi</label>
                         <input
@@ -375,21 +312,136 @@ const AddBlog = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* SEO Ayarları */}
+                  <div className="card sticky-aside">
+                    <div className="card-body">
+                      <h5 className="card-section-title">SEO Ayarları</h5>
+                      {/* SEO URL (Slug) */}
+                      <div className="form-group">
+                        <label>SEO URL (Slug)</label>
+                        <input
+                          type="text"
+                          name="slug"
+                          value={formData.slug}
+                          onChange={handleChange}
+                          className="form-control"
+                          placeholder="ornek-blog-yazisi"
+                        />
+                        <small className="form-text text-muted">
+                          URL'de görünecek benzersiz tanımlayıcı
+                        </small>
+                      </div>
+                      {/* SEO Başlık */}
+                      <div className="form-group">
+                        <label>SEO Başlık</label>
+                        <input
+                          type="text"
+                          name="seoTitle"
+                          value={formData.seoTitle}
+                          onChange={handleChange}
+                          className="form-control"
+                          placeholder="SEO için başlık (50-60 karakter)"
+                          maxLength="60"
+                        />
+                        <small className="form-text text-muted">
+                          {formData.seoTitle.length}/60 karakter
+                        </small>
+                      </div>
+                      {/* SEO Açıklama */}
+                      <div className="form-group">
+                        <label>Meta Açıklama</label>
+                        <textarea
+                          name="seoDescription"
+                          value={formData.seoDescription}
+                          onChange={handleChange}
+                          className="form-control"
+                          rows="3"
+                          placeholder="SEO için açıklama (150-160 karakter)"
+                          maxLength="160"
+                        />
+                        <small className="form-text text-muted">
+                          {formData.seoDescription.length}/160 karakter
+                        </small>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Buttons */}
-              <div className="d-flex justify-content-end mt-4">
-                <button type="submit" className="btn btn-success px-4">
-                  {id ? "Güncelle" : "Kaydet"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary ml-2 px-4"
-                  onClick={() => navigate("/blog-list")}
+              {/* Preview Modal */}
+              {previewMode && (
+                <div
+                  className="modal fade show"
+                  style={{ display: "block" }}
+                  tabIndex="-1"
                 >
-                  İptal
-                </button>
+                  <div className="modal-dialog modal-lg">
+                    <div className="modal-content">
+                      <div className="modal-header">
+                        <h5 className="modal-title">Google Önizleme</h5>
+                        <button
+                          type="button"
+                          className="close"
+                          onClick={() => setPreviewMode(false)}
+                        >
+                          <span>&times;</span>
+                        </button>
+                      </div>
+                      <div className="modal-body">
+                        <div className="preview-section">
+                          <div className="google-preview p-3 border rounded">
+                            <div
+                              className="title text-primary"
+                              style={{ fontSize: "18px", marginBottom: "4px" }}
+                            >
+                              {formData.seoTitle ||
+                                formData.titleTr ||
+                                formData.titleEn}
+                            </div>
+                            <div
+                              className="url text-success"
+                              style={{ fontSize: "14px" }}
+                            >
+                              {baseUrl}/blog/{formData.slug}
+                            </div>
+                            <div
+                              className="description text-muted"
+                              style={{ fontSize: "13px" }}
+                            >
+                              {formData.seoDescription}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Buttons */}
+              <div className="d-flex justify-content-between mt-4">
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-info px-4"
+                    onClick={() => setPreviewMode(true)}
+                  >
+                    SEO Önizleme
+                  </button>
+                </div>
+                <div>
+                  <button type="submit" className="btn btn-success px-4">
+                    {id ? "Güncelle" : "Kaydet"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary ml-2 px-4"
+                    onClick={() => navigate("/blog-list")}
+                  >
+                    İptal
+                  </button>
+                </div>
               </div>
             </form>
           </div>

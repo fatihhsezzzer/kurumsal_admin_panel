@@ -23,6 +23,8 @@ import ReferenceManager from "./Components/Pages/Referance/ReferenceManager";
 import ReferenceList from "./Components/Pages/Referance/ReferenceList";
 
 import SettingsPage from "./Components/Pages/SettingsPage";
+import ServiceList from "./Components/Pages/ServiceListPage";
+import AddService from "./Components/Pages/AddServicePage";
 // Layout → Login dışındaki sayfalar için
 function Layout({ children }) {
   console.log("Base URL:", process.env.REACT_APP_BASE_URL);
@@ -75,6 +77,38 @@ export default function App() {
             <ProtectedRoute>
               <Layout>
                 <SettingsPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Hizmetler */}
+        <Route
+          path="/service-list"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <ServiceList />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/add-service"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <AddService />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/edit-service/:id"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <AddService />
               </Layout>
             </ProtectedRoute>
           }
