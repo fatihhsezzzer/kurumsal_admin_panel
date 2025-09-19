@@ -36,7 +36,7 @@ export default function Sidebar() {
             <li className="menu-title">Main</li>
             <li>
               <Link to="/" className="waves-effect">
-                <i className="mdi mdi-airplay"></i>
+                <i className="mdi mdi-home"></i>
                 <span>Anasayfa</span>
               </Link>
             </li>
@@ -80,13 +80,13 @@ export default function Sidebar() {
 
             <li>
               <Link to="/settings" className="waves-effect">
-                <i className="mdi mdi-airplay"></i>
+                <i className="mdi mdi-cog"></i>
                 <span>Site Ayarları</span>
               </Link>
             </li>
             <li>
               <Link to="/logo" className="waves-effect">
-                <i className="mdi mdi-airplay"></i>
+                <i className="mdi mdi-image"></i>
                 <span>Logo</span>
               </Link>
             </li>
@@ -101,7 +101,7 @@ export default function Sidebar() {
                   toggleMenu("blog");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>Blog</span>
+                <i className="mdi mdi-post"></i> <span>Blog</span>
                 <span className="float-right">
                   <i
                     className={
@@ -137,7 +137,7 @@ export default function Sidebar() {
                   toggleMenu("referans");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>Referanslar</span>
+                <i className="mdi mdi-star"></i> <span>Referanslar</span>
                 <span className="float-right">
                   <i
                     className={
@@ -172,7 +172,7 @@ export default function Sidebar() {
                   toggleMenu("faq");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>SSS</span>
+                <i className="mdi mdi-help-circle"></i> <span>SSS</span>
                 <span className="float-right">
                   <i
                     className={
@@ -207,7 +207,7 @@ export default function Sidebar() {
                   toggleMenu("galeri");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>Galeri</span>
+                <i className="mdi mdi-image-multiple"></i> <span>Galeri</span>
                 <span className="float-right">
                   <i
                     className={

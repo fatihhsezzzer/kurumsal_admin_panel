@@ -1,8 +1,12 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { login } from "../../api/auth";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Login() {
-  const [mail, setMail] = useState(""); // backend "Mail" bekliyor
+  const navigate = useNavigate();
+  const { login: authLogin } = useAuth();
+  const [mail, setMail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -16,12 +20,8 @@ export default function Login() {
       const data = await login(mail, password);
 
       if (data?.token) {
-        localStorage.setItem("token", data.token);
-        localStorage.setItem("userId", data.userId);
-        localStorage.setItem("customerId", data.customerId);
-
-        // başarılı girişten sonra yönlendirme
-        window.location.href = "/";
+        authLogin(data); // AuthContext üzerinden login işlemini yap
+        navigate("/", { replace: true });
       }
     } catch (err) {
       setError("Kullanıcı adı veya şifre hatalı!");

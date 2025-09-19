@@ -13,6 +13,7 @@ const AddBlog = () => {
   const [loading, setLoading] = useState(true);
   const [previewMode, setPreviewMode] = useState(false);
 
+  const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     categoryId: "",
     titleTr: "",
@@ -23,9 +24,12 @@ const AddBlog = () => {
     descriptionAr: "",
     image: null,
     imagePreview: "",
-    // SEO alanları - sadece temel olanlar
+    tags: "",
+    isActive: true,
+    readingTime: 0,
+    // SEO alanları
     seoTitle: "",
-    seoDescription: "",
+    metaDescription: "",
     slug: "",
   });
 
@@ -38,6 +42,12 @@ const AddBlog = () => {
         ]);
 
         setSettings(settingsRes.data);
+
+        if (settingsRes.data.isBlogCategoryOn) {
+          // Kategoriler aktifse kategorileri getir
+          const categoriesRes = await axios.get("/categories");
+          setCategories(categoriesRes.data || []);
+        }
 
         if (blogRes) {
           const ensureRawJson = (val) => {
@@ -150,21 +160,29 @@ const AddBlog = () => {
     data.append("DescriptionTr", getContent(formData.descriptionTr));
     data.append("DescriptionEn", getContent(formData.descriptionEn));
     data.append("DescriptionAr", getContent(formData.descriptionAr));
+    data.append("Tags", formData.tags);
+    data.append("IsActive", formData.isActive);
+    data.append("ReadingTime", formData.readingTime);
+    data.append("SeoTitle", formData.seoTitle);
+    data.append("MetaDescription", formData.metaDescription);
 
     if (formData.image) {
       data.append("file", formData.image);
     }
 
     try {
+      let response;
       if (id) {
-        await axios.put(`/blog/${id}`, data, {
+        response = await axios.put(`/blog/${id}`, data, {
           headers: { "Content-Type": "multipart/form-data" },
         });
+        console.log("Blog güncelleme yanıtı:", response.data);
         AlertService.success("Blog başarıyla güncellendi ✅");
       } else {
-        await axios.post("/blog", data, {
+        response = await axios.post("/blog", data, {
           headers: { "Content-Type": "multipart/form-data" },
         });
+        console.log("Blog ekleme yanıtı:", response.data);
         AlertService.success("Blog başarıyla eklendi ✅");
       }
       navigate("/blog-list");
@@ -188,21 +206,24 @@ const AddBlog = () => {
             <form onSubmit={handleSubmit} className="blog-form-container">
               <div className="row">
                 <div className="col-lg-8">
-                  <div className="form-group mb-4">
-                    <label>Kategori</label>
-                    <select
-                      name="categoryId"
-                      value={formData.categoryId}
-                      onChange={handleChange}
-                      className="form-control"
-                    >
-                      <option value="">Kategori Seçiniz</option>
-                      <option value="1">Genel</option>
-                      <option value="2">Teknoloji</option>
-                      <option value="3">Yazılım</option>
-                      <option value="4">Tasarım</option>
-                    </select>
-                  </div>
+                  {settings.isBlogCategoryOn && (
+                    <div className="form-group mb-4">
+                      <label>Kategori</label>
+                      <select
+                        name="categoryId"
+                        value={formData.categoryId}
+                        onChange={handleChange}
+                        className="form-control"
+                      >
+                        <option value="">Kategori Seçiniz</option>
+                        {categories.map((category) => (
+                          <option key={category.id} value={category.id}>
+                            {category.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
                   {settings.turkish && (
                     <>
@@ -313,6 +334,65 @@ const AddBlog = () => {
                     </div>
                   </div>
 
+                  {/* Blog Ayarları */}
+                  <div className="card mb-4">
+                    <div className="card-body">
+                      <h5 className="card-section-title">Blog Ayarları</h5>
+                      {/* Etiketler */}
+                      <div className="form-group">
+                        <label>Etiketler</label>
+                        <input
+                          type="text"
+                          name="tags"
+                          value={formData.tags}
+                          onChange={handleChange}
+                          className="form-control"
+                          placeholder="Etiketleri virgülle ayırarak girin"
+                        />
+                        <small className="form-text text-muted">
+                          Örnek: teknoloji, yazılım, web
+                        </small>
+                      </div>
+                      {/* Okuma Süresi */}
+                      <div className="form-group">
+                        <label>Okuma Süresi (dakika)</label>
+                        <input
+                          type="number"
+                          name="readingTime"
+                          value={formData.readingTime}
+                          onChange={handleChange}
+                          className="form-control"
+                          min="1"
+                          placeholder="Dakika cinsinden okuma süresi"
+                        />
+                      </div>
+                      {/* Aktif/Pasif */}
+                      <div className="form-group">
+                        <div className="custom-control custom-switch">
+                          <input
+                            type="checkbox"
+                            className="custom-control-input"
+                            id="isActive"
+                            name="isActive"
+                            checked={formData.isActive}
+                            onChange={(e) =>
+                              setFormData((prev) => ({
+                                ...prev,
+                                isActive: e.target.checked,
+                              }))
+                            }
+                          />
+                          <label
+                            className="custom-control-label"
+                            htmlFor="isActive"
+                          >
+                            Blog Aktif
+                          </label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   {/* SEO Ayarları */}
                   <div className="card sticky-aside">
                     <div className="card-body">
@@ -352,8 +432,8 @@ const AddBlog = () => {
                       <div className="form-group">
                         <label>Meta Açıklama</label>
                         <textarea
-                          name="seoDescription"
-                          value={formData.seoDescription}
+                          name="metaDescription"
+                          value={formData.metaDescription}
                           onChange={handleChange}
                           className="form-control"
                           rows="3"
@@ -361,7 +441,7 @@ const AddBlog = () => {
                           maxLength="160"
                         />
                         <small className="form-text text-muted">
-                          {formData.seoDescription.length}/160 karakter
+                          {formData.metaDescription.length}/160 karakter
                         </small>
                       </div>
                     </div>
@@ -409,7 +489,7 @@ const AddBlog = () => {
                               className="description text-muted"
                               style={{ fontSize: "13px" }}
                             >
-                              {formData.seoDescription}
+                              {formData.metaDescription}
                             </div>
                           </div>
                         </div>
