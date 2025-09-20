@@ -109,8 +109,10 @@ const ServiceList = () => {
                       >
                         {services.map((service, index) => (
                           <Draggable
-                            key={service.id.toString()}
-                            draggableId={service.id.toString()}
+                            key={service?.id?.toString() || `service-${index}`}
+                            draggableId={
+                              service?.id?.toString() || `service-${index}`
+                            }
                             index={index}
                           >
                             {(provided, snapshot) => (

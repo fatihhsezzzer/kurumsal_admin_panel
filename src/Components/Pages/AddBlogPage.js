@@ -84,6 +84,17 @@ const AddBlog = () => {
             imagePreview:
               blogRes.data.imageUrl ||
               "assets/plugins/dropify/images/test-image-1.jpg",
+            // Blog ayarları
+            tags: blogRes.data.tags || "",
+            readingTime: blogRes.data.readingTime || 0,
+            isActive:
+              blogRes.data.isActive !== undefined
+                ? blogRes.data.isActive
+                : true,
+            // SEO bilgileri
+            seoTitle: blogRes.data.seoTitle || "",
+            metaDescription: blogRes.data.metaDescription || "",
+            slug: blogRes.data.slug || "",
           }));
         }
       } catch (err) {
@@ -147,6 +158,31 @@ const AddBlog = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Zorunlu alan kontrolü
+    const requiredFieldsMessages = {
+      titleTr: settings.turkish && "Türkçe başlık zorunludur",
+      titleEn: settings.english && "İngilizce başlık zorunludur",
+      titleAr: settings.arabic && "Arapça başlık zorunludur",
+      descriptionTr: settings.turkish && "Türkçe açıklama zorunludur",
+      descriptionEn: settings.english && "İngilizce açıklama zorunludur",
+      descriptionAr: settings.arabic && "Arapça açıklama zorunludur",
+      categoryId: settings.isBlogCategoryOn && "Kategori seçimi zorunludur",
+      slug: "SEO URL (Slug) zorunludur",
+      seoTitle: "SEO başlığı zorunludur",
+      metaDescription: "Meta açıklama zorunludur",
+    };
+
+    // Sadece aktif dillere göre zorunlu alanları filtrele
+    const validationErrors = Object.entries(requiredFieldsMessages)
+      .filter(([_, message]) => message) // false olanları filtrele
+      .filter(([field]) => !formData[field]) // boş alanları bul
+      .map(([_, message]) => message);
+
+    if (validationErrors.length > 0) {
+      AlertService.error(validationErrors.join("\\n"));
+      return;
+    }
+
     // Quill editörü direkt HTML çıktısı veriyor, dönüştürmeye gerek yok
     const getContent = (content) => {
       return content || "";
@@ -208,12 +244,16 @@ const AddBlog = () => {
                 <div className="col-lg-8">
                   {settings.isBlogCategoryOn && (
                     <div className="form-group mb-4">
-                      <label>Kategori</label>
+                      <label>
+                        Kategori
+                        <span className="text-danger">*</span>
+                      </label>
                       <select
                         name="categoryId"
                         value={formData.categoryId}
                         onChange={handleChange}
                         className="form-control"
+                        required
                       >
                         <option value="">Kategori Seçiniz</option>
                         {categories.map((category) => (
@@ -228,7 +268,10 @@ const AddBlog = () => {
                   {settings.turkish && (
                     <>
                       <div className="form-group mb-3">
-                        <label>Başlık (TR)</label>
+                        <label>
+                          Başlık (TR)
+                          <span className="text-danger">*</span>
+                        </label>
                         <input
                           type="text"
                           name="titleTr"
@@ -236,6 +279,7 @@ const AddBlog = () => {
                           onChange={handleChange}
                           className="form-control"
                           placeholder="Türkçe başlık giriniz"
+                          required
                         />
                       </div>
                       <div className="form-group mb-4">
@@ -257,7 +301,10 @@ const AddBlog = () => {
                   {settings.english && (
                     <>
                       <div className="form-group mb-3">
-                        <label>Başlık (EN)</label>
+                        <label>
+                          Başlık (EN)
+                          <span className="text-danger">*</span>
+                        </label>
                         <input
                           type="text"
                           name="titleEn"
@@ -265,6 +312,7 @@ const AddBlog = () => {
                           onChange={handleChange}
                           className="form-control"
                           placeholder="English title"
+                          required
                         />
                       </div>
                       <div className="form-group mb-4">
@@ -399,7 +447,10 @@ const AddBlog = () => {
                       <h5 className="card-section-title">SEO Ayarları</h5>
                       {/* SEO URL (Slug) */}
                       <div className="form-group">
-                        <label>SEO URL (Slug)</label>
+                        <label>
+                          SEO URL (Slug)
+                          <span className="text-danger">*</span>
+                        </label>
                         <input
                           type="text"
                           name="slug"
@@ -407,6 +458,7 @@ const AddBlog = () => {
                           onChange={handleChange}
                           className="form-control"
                           placeholder="ornek-blog-yazisi"
+                          required
                         />
                         <small className="form-text text-muted">
                           URL'de görünecek benzersiz tanımlayıcı
@@ -414,7 +466,10 @@ const AddBlog = () => {
                       </div>
                       {/* SEO Başlık */}
                       <div className="form-group">
-                        <label>SEO Başlık</label>
+                        <label>
+                          SEO Başlık
+                          <span className="text-danger">*</span>
+                        </label>
                         <input
                           type="text"
                           name="seoTitle"
@@ -423,6 +478,7 @@ const AddBlog = () => {
                           className="form-control"
                           placeholder="SEO için başlık (50-60 karakter)"
                           maxLength="60"
+                          required
                         />
                         <small className="form-text text-muted">
                           {formData.seoTitle.length}/60 karakter
@@ -430,7 +486,10 @@ const AddBlog = () => {
                       </div>
                       {/* SEO Açıklama */}
                       <div className="form-group">
-                        <label>Meta Açıklama</label>
+                        <label>
+                          Meta Açıklama
+                          <span className="text-danger">*</span>
+                        </label>
                         <textarea
                           name="metaDescription"
                           value={formData.metaDescription}
@@ -439,6 +498,7 @@ const AddBlog = () => {
                           rows="3"
                           placeholder="SEO için açıklama (150-160 karakter)"
                           maxLength="160"
+                          required
                         />
                         <small className="form-text text-muted">
                           {formData.metaDescription.length}/160 karakter

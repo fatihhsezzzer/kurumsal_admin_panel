@@ -39,7 +39,11 @@ export default function Login() {
           <div className="card-body">
             <h3 className="text-center mt-0 mb-4">
               <a href="/" className="logo logo-admin">
-                <img src="assets/images/logo.png" height="24" alt="logo" />
+                <img
+                  src="assets/images/softana-logo.png"
+                  height="24"
+                  alt="logo"
+                />
               </a>
             </h3>
             <div className="p-3">

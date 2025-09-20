@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import axios from "../../api/axios";
 import AlertService from "../common/AlertService";
 import QuillEditor from "../SingleComponents/QuillEditor";
+import "./AddServicePage.css";
 
 const AddService = () => {
   const { id } = useParams();
@@ -21,7 +22,6 @@ const AddService = () => {
     image: null,
     imagePreview: "",
     isActive: true,
-    orderNumber: 0,
     // SEO alanları
     seoTitle: "",
     seoDescription: "",
@@ -71,7 +71,6 @@ const AddService = () => {
             descriptionAr: ensureRawJson(serviceRes.data.descriptionAr || ""),
             imagePreview: serviceRes.data.imageUrl || "",
             isActive: serviceRes.data.isActive,
-            orderNumber: serviceRes.data.orderNumber || 0,
             seoTitle: serviceRes.data.seoTitle || "",
             seoDescription: serviceRes.data.seoDescription || "",
             slug: serviceRes.data.slug || "",
@@ -145,7 +144,6 @@ const AddService = () => {
     data.append("DescriptionEn", getContent(formData.descriptionEn));
     data.append("DescriptionAr", getContent(formData.descriptionAr));
     data.append("IsActive", formData.isActive);
-    data.append("OrderNumber", formData.orderNumber);
     data.append("SeoTitle", formData.seoTitle);
     data.append("SeoDescription", formData.seoDescription);
     data.append("Slug", formData.slug);
@@ -180,8 +178,19 @@ const AddService = () => {
     <div className="row justify-content-center">
       <div className="col-lg-10">
         <div className="card shadow-lg border-0 rounded-lg">
-          <div className="card-body p-4">
-            <h3 className="mb-4 text-primary font-weight-bold">
+          <div
+            className="card-body p-4"
+            style={{ maxHeight: "85vh", overflowY: "auto" }}
+          >
+            <h3
+              className="mb-4 text-primary font-weight-bold position-sticky"
+              style={{
+                top: 0,
+                backgroundColor: "white",
+                zIndex: 1000,
+                paddingTop: "10px",
+              }}
+            >
               {id ? "✏️ Hizmet Düzenle" : "➕ Yeni Hizmet Ekle"}
             </h3>
             <form onSubmit={handleSubmit} className="service-form-container">
@@ -278,111 +287,110 @@ const AddService = () => {
 
                 {/* Sağ tarafta resim ve diğer ayarlar */}
                 <div className="col-lg-4">
-                  {/* Hizmet Resmi */}
-                  <div className="card mb-4">
-                    <div className="card-body">
-                      <h5 className="card-section-title">Hizmet Resmi</h5>
-                      <div className="form-group mb-0">
-                        <label>Görsel</label>
-                        <input
-                          type="file"
-                          name="image"
-                          className="dropify"
-                          data-height="250"
-                          data-default-file={formData.imagePreview}
-                          onChange={handleChange}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Diğer Ayarlar */}
-                  <div className="card mb-4">
-                    <div className="card-body">
-                      <h5 className="card-section-title">Hizmet Ayarları</h5>
-
-                      <div className="form-group">
-                        <label>Sıra Numarası</label>
-                        <input
-                          type="number"
-                          name="orderNumber"
-                          value={formData.orderNumber}
-                          onChange={handleChange}
-                          className="form-control"
-                          min="0"
-                        />
-                      </div>
-                      <div className="form-group">
-                        <div className="custom-control custom-switch">
+                  <div
+                    style={{
+                      position: "sticky",
+                      top: "20px",
+                      maxHeight: "calc(85vh - 100px)",
+                      overflowY: "auto",
+                    }}
+                  >
+                    {/* Hizmet Resmi */}
+                    <div className="card mb-4">
+                      <div className="card-body">
+                        <h5 className="card-section-title">Hizmet Resmi</h5>
+                        <div className="form-group mb-0">
+                          <label>Görsel</label>
                           <input
-                            type="checkbox"
-                            name="isActive"
-                            checked={formData.isActive}
+                            type="file"
+                            name="image"
+                            className="dropify"
+                            data-height="250"
+                            data-default-file={formData.imagePreview}
                             onChange={handleChange}
-                            className="custom-control-input"
-                            id="activeSwitch"
                           />
-                          <label
-                            className="custom-control-label"
-                            htmlFor="activeSwitch"
-                          >
-                            Aktif
-                          </label>
                         </div>
                       </div>
                     </div>
-                  </div>
 
-                  {/* SEO Ayarları */}
-                  <div className="card sticky-aside">
-                    <div className="card-body">
-                      <h5 className="card-section-title">SEO Ayarları</h5>
-                      <div className="form-group">
-                        <label>SEO URL (Slug)</label>
-                        <input
-                          type="text"
-                          name="slug"
-                          value={formData.slug}
-                          onChange={handleChange}
-                          className="form-control"
-                          placeholder="ornek-hizmet"
-                        />
-                        <small className="form-text text-muted">
-                          URL'de görünecek benzersiz tanımlayıcı
-                        </small>
-                      </div>
-                      <div className="form-group">
-                        <label>SEO Başlık</label>
-                        <input
-                          type="text"
-                          name="seoTitle"
-                          value={formData.seoTitle}
-                          onChange={handleChange}
-                          className="form-control"
-                          placeholder="SEO için başlık (50-60 karakter)"
-                          maxLength="60"
-                        />
-                        <small className="form-text text-muted">
-                          {formData.seoTitle.length}/60 karakter
-                        </small>
-                      </div>
-                      <div className="form-group">
-                        <label>Meta Açıklama</label>
-                        <textarea
-                          name="seoDescription"
-                          value={formData.seoDescription}
-                          onChange={handleChange}
-                          className="form-control"
-                          rows="3"
-                          placeholder="SEO için açıklama (150-160 karakter)"
-                          maxLength="160"
-                        />
-                        <small className="form-text text-muted">
-                          {formData.seoDescription.length}/160 karakter
-                        </small>
+                    {/* Diğer Ayarlar */}
+                    <div className="card mb-4">
+                      <div className="card-body">
+                        <h5 className="card-section-title">Hizmet Ayarları</h5>
+
+                        <div className="form-group">
+                          <div className="custom-control custom-switch">
+                            <input
+                              type="checkbox"
+                              name="isActive"
+                              checked={formData.isActive}
+                              onChange={handleChange}
+                              className="custom-control-input"
+                              id="activeSwitch"
+                            />
+                            <label
+                              className="custom-control-label"
+                              htmlFor="activeSwitch"
+                            >
+                              Aktif
+                            </label>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
+
+                    {/* SEO Ayarları */}
+                    <div className="card sticky-aside">
+                      <div className="card-body">
+                        <h5 className="card-section-title">SEO Ayarları</h5>
+                        <div className="form-group">
+                          <label>SEO URL (Slug)</label>
+                          <input
+                            type="text"
+                            name="slug"
+                            value={formData.slug}
+                            onChange={handleChange}
+                            className="form-control"
+                            placeholder="ornek-hizmet"
+                          />
+                          <small className="form-text text-muted">
+                            URL'de görünecek benzersiz tanımlayıcı
+                          </small>
+                        </div>
+                        <div className="form-group">
+                          <label>SEO Başlık</label>
+                          <input
+                            type="text"
+                            name="seoTitle"
+                            value={formData.seoTitle}
+                            onChange={handleChange}
+                            className="form-control"
+                            placeholder="SEO için başlık (50-60 karakter)"
+                            maxLength="60"
+                          />
+                          <small className="form-text text-muted">
+                            {formData.seoTitle.length}/60 karakter
+                          </small>
+                        </div>
+                        <div className="form-group">
+                          <label>Meta Açıklama</label>
+                          <textarea
+                            name="seoDescription"
+                            value={formData.seoDescription}
+                            onChange={handleChange}
+                            className="form-control"
+                            rows="3"
+                            placeholder="SEO için açıklama (150-160 karakter)"
+                            maxLength="160"
+                          />
+                          <small className="form-text text-muted">
+                            {formData.seoDescription.length}/160 karakter
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>{" "}
+                  {/* Close sticky sidebar container */}
                 </div>
               </div>
 
