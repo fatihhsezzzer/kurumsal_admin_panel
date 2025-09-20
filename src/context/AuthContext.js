@@ -9,6 +9,15 @@ export const AuthProvider = ({ children }) => {
     userId: localStorage.getItem("userId"),
   });
 
+  useEffect(() => {
+    const handleAuthError = () => {
+      logout();
+    };
+
+    window.addEventListener("auth-error", handleAuthError);
+    return () => window.removeEventListener("auth-error", handleAuthError);
+  }, []);
+
   const login = (data) => {
     localStorage.setItem("token", data.token);
     localStorage.setItem("customerId", data.customerId);

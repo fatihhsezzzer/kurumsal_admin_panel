@@ -22,7 +22,7 @@ export default function Sidebar() {
         <div className="text-center">
           <Link to="/" className="logo">
             <img
-              src="/assets/images/softanabuyuk.png" // PNG yolunu buraya yaz
+              src="/assets/images/softana-logo.png" // PNG yolunu buraya yaz
               alt="Logo"
               style={{ height: "40px" }} // yüksekliği ihtiyacına göre ayarla
             />
@@ -36,19 +36,63 @@ export default function Sidebar() {
             <li className="menu-title">Main</li>
             <li>
               <Link to="/" className="waves-effect">
-                <i className="mdi mdi-airplay"></i>
+                <i className="mdi mdi-home"></i>
                 <span>Anasayfa</span>
               </Link>
             </li>
+
             <li>
               <Link to="/settings" className="waves-effect">
-                <i className="mdi mdi-airplay"></i>
+                <i className="mdi mdi-cog"></i>
                 <span>Site Ayarları</span>
               </Link>
             </li>
+
+            {/* Hizmetler Menüsü */}
+            <li
+              className={`has_sub ${openMenu === "services" ? "active" : ""}`}
+            >
+              <a
+                href="#"
+                className="waves-effect"
+                onClick={(e) => {
+                  e.preventDefault();
+                  toggleMenu("services");
+                }}
+              >
+                <i className="mdi mdi-worker"></i> <span>Hizmetler</span>
+                <span className="float-right">
+                  <i
+                    className={
+                      openMenu === "services"
+                        ? "mdi mdi-chevron-down"
+                        : "mdi mdi-chevron-right"
+                    }
+                  ></i>
+                </span>
+              </a>
+
+              <ul
+                className="list-unstyled"
+                style={{ display: openMenu === "services" ? "block" : "none" }}
+              >
+                <li>
+                  <Link to="/service-list">
+                    <i className="mdi mdi-format-list-bulleted"></i>
+                    <span>Hizmetleri Listele</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/add-service">
+                    <i className="mdi mdi-plus-circle"></i>
+                    <span>Yeni Hizmet Ekle</span>
+                  </Link>
+                </li>
+              </ul>
+            </li>
             <li>
               <Link to="/logo" className="waves-effect">
-                <i className="mdi mdi-airplay"></i>
+                <i className="mdi mdi-image"></i>
                 <span>Logo</span>
               </Link>
             </li>
@@ -63,7 +107,7 @@ export default function Sidebar() {
                   toggleMenu("blog");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>Blog</span>
+                <i className="mdi mdi-post"></i> <span>Blog</span>
                 <span className="float-right">
                   <i
                     className={
@@ -87,21 +131,23 @@ export default function Sidebar() {
                 </li>
               </ul>
             </li>
-            {/* Blog */}
-            <li className={`has_sub ${openMenu === "blog" ? "active" : ""}`}>
+            {/* Referanslar */}
+            <li
+              className={`has_sub ${openMenu === "referans" ? "active" : ""}`}
+            >
               <a
                 href="#"
                 className="waves-effect"
                 onClick={(e) => {
                   e.preventDefault();
-                  toggleMenu("blog");
+                  toggleMenu("referans");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>Referanslar</span>
+                <i className="mdi mdi-star"></i> <span>Referanslar</span>
                 <span className="float-right">
                   <i
                     className={
-                      openMenu === "blog"
+                      openMenu === "referans"
                         ? "mdi mdi-chevron-down"
                         : "mdi mdi-chevron-right"
                     }
@@ -111,7 +157,7 @@ export default function Sidebar() {
 
               <ul
                 className="list-unstyled"
-                style={{ display: openMenu === "blog" ? "block" : "none" }}
+                style={{ display: openMenu === "referans" ? "block" : "none" }}
               >
                 <li>
                   <Link to="/add-reference">Referans Ekle Listele</Link>
@@ -123,20 +169,20 @@ export default function Sidebar() {
             </li>
 
             {/* Faq */}
-            <li className={`has_sub ${openMenu === "blog" ? "active" : ""}`}>
+            <li className={`has_sub ${openMenu === "faq" ? "active" : ""}`}>
               <a
                 href="#"
                 className="waves-effect"
                 onClick={(e) => {
                   e.preventDefault();
-                  toggleMenu("blog");
+                  toggleMenu("faq");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>SSS</span>
+                <i className="mdi mdi-help-circle"></i> <span>SSS</span>
                 <span className="float-right">
                   <i
                     className={
-                      openMenu === "SSS"
+                      openMenu === "faq"
                         ? "mdi mdi-chevron-down"
                         : "mdi mdi-chevron-right"
                     }
@@ -146,7 +192,7 @@ export default function Sidebar() {
 
               <ul
                 className="list-unstyled"
-                style={{ display: openMenu === "blog" ? "block" : "none" }}
+                style={{ display: openMenu === "faq" ? "block" : "none" }}
               >
                 <li>
                   <Link to="/faq-list">SSS Listele</Link>
@@ -157,22 +203,21 @@ export default function Sidebar() {
               </ul>
             </li>
 
-            {/* Galeri Tag */}
-            {/* Faq */}
-            <li className={`has_sub ${openMenu === "blog" ? "active" : ""}`}>
+            {/* Galeri */}
+            <li className={`has_sub ${openMenu === "galeri" ? "active" : ""}`}>
               <a
                 href="#"
                 className="waves-effect"
                 onClick={(e) => {
                   e.preventDefault();
-                  toggleMenu("blog");
+                  toggleMenu("galeri");
                 }}
               >
-                <i className="mdi mdi-layers"></i> <span>Galeri</span>
+                <i className="mdi mdi-image-multiple"></i> <span>Galeri</span>
                 <span className="float-right">
                   <i
                     className={
-                      openMenu === "Galeri"
+                      openMenu === "galeri"
                         ? "mdi mdi-chevron-down"
                         : "mdi mdi-chevron-right"
                     }
@@ -182,7 +227,7 @@ export default function Sidebar() {
 
               <ul
                 className="list-unstyled"
-                style={{ display: openMenu === "blog" ? "block" : "none" }}
+                style={{ display: openMenu === "galeri" ? "block" : "none" }}
               >
                 <li>
                   <Link to="/upload-galeri">Resim Ekle</Link>
@@ -194,47 +239,6 @@ export default function Sidebar() {
                   <Link to="/galeri-tag-list">Etiket Ekle</Link>
                 </li>
               </ul>
-            </li>
-
-            {/* UI Elements */}
-            <li className="has_sub">
-              <a
-                href="#"
-                className="waves-effect"
-                onClick={(e) => {
-                  e.preventDefault();
-                  toggleMenu("ui");
-                }}
-              >
-                <i className="mdi mdi-bullseye"></i> <span>UI Elements</span>
-                <span className="float-right">
-                  <i
-                    className={
-                      openMenu === "ui"
-                        ? "mdi mdi-chevron-down"
-                        : "mdi mdi-chevron-right"
-                    }
-                  ></i>
-                </span>
-              </a>
-
-              {openMenu === "ui" && (
-                <ul className="list-unstyled">
-                  <li>
-                    <Link to="/ui-buttons">Buttons</Link>
-                  </li>
-                  <li>
-                    <Link to="/ui-cards">Cards</Link>
-                  </li>
-                  <li>
-                    <Link to="/ui-tabs-accordions">Tabs & Accordions</Link>
-                  </li>
-                  <li>
-                    <Link to="/ui-modals">Modals</Link>
-                  </li>
-                  {/* diğer UI menüleri */}
-                </ul>
-              )}
             </li>
           </ul>
         </div>

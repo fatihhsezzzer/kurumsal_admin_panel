@@ -1,13 +1,195 @@
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
+    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* ----- Layout overrides for mobile rendering ----- */
+html,
+body,
+#root {
+  height: 100%;
+}
+#wrapper {
+  min-height: 100vh;
+}
+.content-page {
+  overflow-y: auto !important;
+  min-height: 100vh !important;
+  position: relative;
+}
+.content-page > .content {
+  padding-bottom: 60px;
+  height: 100%;
+}
+
+/* Blog sayfası için özel stiller */
+.editor-wrapper {
+  min-height: 300px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.editor-content {
+  min-height: 200px;
+  padding: 10px;
+}
+
+.rdw-editor-toolbar {
+  border: none !important;
+  border-bottom: 1px solid #ddd !important;
+  margin-bottom: 0 !important;
+  padding: 10px !important;
+  background: #f8f9fa;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* Blog formu için scroll davranışı */
+.blog-form-container {
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  padding-right: 15px;
+}
+@media (max-width: 768px) {
+  .content-page {
+    margin-left: 0 !important;
+  }
+  .content-page > .content {
+    padding: 16px !important;
+  }
+}
+
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
     monospace;
+}
+
+/* ----- AddBlogPage layout improvements ----- */
+.editor-wrapper {
+  border: 1px solid #e9ecef;
+  border-radius: 6px;
+  overflow: visible;
+  position: relative;
+}
+.editor-content {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: bidi-override;
+  min-height: 220px;
+  padding: 12px 16px;
+}
+.editor-content .DraftEditor-root,
+.editor-content .public-DraftEditor-content,
+.editor-content .DraftEditor-editorContainer {
+  direction: ltr !important;
+  text-align: left !important;
+}
+.editor-content.editor-rtl {
+  direction: rtl !important;
+  text-align: right !important;
+  unicode-bidi: bidi-override;
+}
+.editor-content.editor-rtl .DraftEditor-root,
+.editor-content.editor-rtl .public-DraftEditor-content,
+.editor-content.editor-rtl .DraftEditor-editorContainer {
+  direction: rtl !important;
+  text-align: right !important;
+}
+.editor-wrapper .rdw-editor-toolbar {
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  position: relative;
+  z-index: 1001;
+}
+
+/* Ensure dropdowns/modals from the toolbar appear above cards */
+.rdw-dropdown-wrapper,
+.rdw-option-wrapper,
+.rdw-link-modal,
+.rdw-emoji-modal,
+.rdw-image-modal {
+  z-index: 2000;
+}
+
+/* Ensure modals are not clipped by parents */
+.editor-wrapper .rdw-link-modal,
+.editor-wrapper .rdw-emoji-modal,
+.editor-wrapper .rdw-image-modal {
+  position: absolute;
+}
+
+/* Make toolbar buttons clearly clickable */
+.rdw-option-wrapper,
+.rdw-dropdown-wrapper {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* ---------- Generic responsive helpers ---------- */
+img,
+.editor-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make editor toolbar scroll horizontally on small screens */
+@media (max-width: 576px) {
+  .editor-wrapper .rdw-editor-toolbar {
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .rdw-option-wrapper,
+  .rdw-dropdown-wrapper {
+    display: inline-flex;
+  }
+}
+
+/* Prevent layout overflow on small screens */
+.page-content-wrapper,
+.card-body {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Tables: add horizontal scroll on small screens */
+.table-responsive,
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Buttons: improve tap targets and stacking on small screens */
+@media (max-width: 576px) {
+  .btn {
+    padding: 10px 14px;
+  }
+  .btn + .btn {
+    margin-left: 8px;
+  }
+  .d-flex.justify-content-end.mt-4 {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.card-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #495057;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 992px) {
+  .sticky-aside {
+    position: sticky;
+    top: 90px;
+  }
 }
